@@ -1,0 +1,3 @@
+# Los snapshots deben quedar tal como llegaron del servidor:
+# git no debe convertir sus saltos de línea (por ejemplo, en Windows).
+snapshots/** -text

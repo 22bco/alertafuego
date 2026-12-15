@@ -1,0 +1,12 @@
+{
+  "rut": "",
+  "comunas": [
+    {"nombre": "", "latitud": null, "longitud": null},
+    {"nombre": "", "latitud": null, "longitud": null},
+    {"nombre": "", "latitud": null, "longitud": null}
+  ],
+  "fuentes": {
+    "pronostico": "",
+    "incendios": ""
+  }
+}
