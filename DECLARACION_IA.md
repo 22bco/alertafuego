@@ -21,3 +21,13 @@ Para qué se usó:
 Preguntas principales:
 
 - Cómo detectar "1.234,5" sin que el patrón corte el número en trozos.
+
+## 2026-12-16 (revisión)
+
+Para qué se usó:
+
+- Consultar cómo probar el programa sin ensuciar `resultados/`, antes de escribir `verificar.py`.
+
+Preguntas principales:
+
+- Cómo crear una carpeta temporal para correr el modo offline sin tocar los resultados ya generados.

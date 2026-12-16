@@ -2,7 +2,7 @@
 
 Monitor de riesgo de incendios forestales 2026-2027. Tarea de HDSW, USM.
 
-> Estado: implementación completa. El programa requiere completar `config.json` con un RUT válido y las tres comunas asignadas.
+> Estado: en desarrollo. Hay errores pendientes, marcados con `CORREGIR` en el código, y falta completar el RUT y las comunas en `config.json`.
 
 ## Instalación
 
@@ -21,6 +21,14 @@ python RUT_alertafuego.py
 python RUT_alertafuego.py --offline snapshots/AAAAMMDD-HHMM
 ```
 
+## Verificación
+
+```
+python verificar.py
+```
+
+Prueba las funciones, la configuración, los archivos de salida y el modo offline.
+
 ## Configuración
 
 `config.json` contiene el RUT, las 3 comunas con sus coordenadas y las URL de las fuentes. La región y los umbrales `T`, `H` y `V` se derivan del RUT mediante `calcular_parametros`.
@@ -28,8 +36,7 @@ python RUT_alertafuego.py --offline snapshots/AAAAMMDD-HHMM
 ## Fuentes usadas
 
 - Pronóstico diario: `https://api.open-meteo.com/v1/forecast`, con temperatura máxima, humedad mínima y viento máximo.
-- Incendios: una o varias URL RSS/XML configuradas bajo `fuentes.incendios`.
-- El archivo debe definir sus URLs antes de ejecutar el modo normal.
+- Incendios: búsqueda de Google News en RSS sobre incendios forestales en Chile, definida en `fuentes.incendios`.
 
 ## Limitaciones conocidas
 

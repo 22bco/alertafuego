@@ -21,6 +21,7 @@ REGIONES = [
     "Aysén", "Magallanes",
 ]
 
+# CORREGIR 3: solo está Maule. Faltan las comunas de tu región, con sus tildes.
 COMUNAS_POR_REGION = {
     "Maule": ["Curico", "Talca", "Linares", "Cauquenes", "San Javier",
               "Parral", "Maule", "Teno", "Romeral", "Pelarco", "Constitucion"],
@@ -28,6 +29,7 @@ COMUNAS_POR_REGION = {
 
 USER_AGENT = "AlertaFuego-USM/2026 (Python)"
 NIVELES = ["VERDE", "AMARILLO", "NARANJA", "ROJO"]
+# CORREGIR 6: deben ser las 12 columnas del enunciado, en el mismo orden.
 CSV_COLUMNS = [
     "comuna", "fecha", "temp_max_c", "humedad_min_pct",
     "viento_max_kmh", "condiciones", "nivel",
@@ -73,10 +75,15 @@ def calcular_parametros(rut: str) -> dict:
     cuerpo = limpio[:-1]
     dv = limpio[-1]
 
+    # CORREGIR 1: reescribir hasta el return con el enunciado al lado.
+    # u es el último dígito y c el antepenúltimo: aquí están al revés.
+    # R usa los dos últimos dígitos como número, no la suma de los tres.
+    # T, H y V salen de c, d y u por separado, no de r.
     u = int(cuerpo[-3]) if len(cuerpo) >= 3 else int(cuerpo[-1])
     d = int(cuerpo[-2]) if len(cuerpo) >= 2 else 0
     c = int(cuerpo[-1])
     r = (u + d + c) % 16
+    # CORREGIR 2: el separador de un DV impar es otro.
     separador = ";" if dv.isdigit() and int(dv) % 2 == 0 else "," if dv.isdigit() else "\t"
 
     return {
@@ -146,6 +153,9 @@ def extraer_incendios(texto: str) -> list:
             if not patron_comuna.search(reporte):
                 continue
             reporte_min = reporte.lower()
+            # CORREGIR 5: "activo|activa" calza con "activan alerta", y "control"
+            # calza con "fuera de control". Piensa en palabras completas y en el orden.
+            # Además, "Región del Maule" calza como la comuna Maule.
             if re.search(r"en\s+combate|combatiendo|activo|activa", reporte_min):
                 estado = "en combate"
             elif re.search(r"controlad[oa]s?|control", reporte_min):
@@ -246,6 +256,7 @@ def descargar_fuentes(config: dict, directorio_base="snapshots"):
     headers = {"User-Agent": USER_AGENT}
     pronostico = fuentes.get("pronostico", "")
     if pronostico:
+        # CORREGIR 8: descarga la URL base sin parámetros y siempre da error 400.
         descargar_url(pronostico, carpeta / "pronostico.json", headers=headers)
     else:
         print("Aviso: no hay URL de pronostico configurada.")
@@ -332,6 +343,7 @@ def cargar_json(path):
 # Parametros:
 # filas: filas de salida; ruta: destino; separador: separador CSV.
 # ***************************************************/
+# CORREGIR 6: el nombre debe ser AlertaFuegoAAAAMMDD-HHMM, igual en el XLSX.
 def escribir_csv(filas, ruta="resultados/alertafuego.csv", separador=";"):
     ruta = Path(ruta)
     ruta.parent.mkdir(parents=True, exist_ok=True)
@@ -410,6 +422,8 @@ def procesar_datos(config, carpeta, offline=False):
 
     if offline:
         try:
+            # CORREGIR 7: el nombre de la carpeta está en hora de Chile, no en UTC.
+            # Compara con la línea del modo normal: las dos deben dar el mismo instante.
             ahora = datetime.strptime(carpeta.name, "%Y%m%d-%H%M").replace(
                 tzinfo=timezone.utc)
         except ValueError:
@@ -439,12 +453,15 @@ def procesar_datos(config, carpeta, offline=False):
 
     for indice, comuna in enumerate(config.get("comunas", []), start=1):
         nombre = comuna.get("nombre", "")
+        # CORREGIR 4: solo iguala la "á", por eso rechaza "Curicó". Ya tienes
+        # una función que arma un patrón tolerante a tildes: ¿puedes reutilizarla?
         nombre_validado = next((valida for valida in comunas_validas
                                 if _nombre_comuna_patron(valida) and
                                 re.sub(r"[áÁ]", "a", nombre.lower()) ==
                                 re.sub(r"[áÁ]", "a", valida.lower())),
                                None)
         if nombre_validado is None:
+            # CORREGIR 4: el enunciado pide terminar el script, no seguir.
             print("Aviso: la comuna {} no pertenece a {}."
                   .format(nombre, region))
             continue

@@ -6,7 +6,7 @@
     {"nombre": "", "latitud": null, "longitud": null}
   ],
   "fuentes": {
-    "pronostico": "",
-    "incendios": ""
+    "pronostico": "https://api.open-meteo.com/v1/forecast",
+    "incendios": "https://news.google.com/rss/search?q=incendio+forestal+Chile+when:2d&hl=es-419&gl=CL&ceid=CL:es-419"
   }
 }
