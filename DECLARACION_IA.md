@@ -12,6 +12,12 @@ Preguntas principales:
 
 - Qué partes del enunciado conviene revisar con más cuidado antes de partir.
 
-## Próximos usos
+## 2026-12-16
 
-TODO: agregar cada uso nuevo con fecha, para qué se usó y qué se preguntó.
+Para qué se usó:
+
+- Consultar cómo escribir un lookbehind para no partir a la mitad los números en formato chileno.
+
+Preguntas principales:
+
+- Cómo detectar "1.234,5" sin que el patrón corte el número en trozos.
