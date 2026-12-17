@@ -21,10 +21,17 @@ REGIONES = [
     "Aysén", "Magallanes",
 ]
 
-# CORREGIR 3: solo está Maule. Faltan las comunas de tu región, con sus tildes.
 COMUNAS_POR_REGION = {
     "Maule": ["Curico", "Talca", "Linares", "Cauquenes", "San Javier",
               "Parral", "Maule", "Teno", "Romeral", "Pelarco", "Constitucion"],
+    "La Araucanía": [
+        "Angol", "Carahue", "Cholchol", "Collipulli", "Cunco", "Curacautín",
+        "Curarrehue", "Ercilla", "Freire", "Galvarino", "Gorbea", "Lautaro",
+        "Loncoche", "Lonquimay", "Los Sauces", "Lumaco", "Melipeuco",
+        "Nueva Imperial", "Padre Las Casas", "Perquenco", "Pitrufquén",
+        "Pucón", "Purén", "Renaico", "Saavedra", "Temuco",
+        "Teodoro Schmidt", "Toltén", "Traiguén", "Victoria", "Vilcún",
+        "Villarrica"],
 }
 
 USER_AGENT = "AlertaFuego-USM/2026 (Python)"

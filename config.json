@@ -1,12 +1,24 @@
 {
-  "rut": "",
+  "rut": "20.722.543-6",
   "comunas": [
-    {"nombre": "", "latitud": null, "longitud": null},
-    {"nombre": "", "latitud": null, "longitud": null},
-    {"nombre": "", "latitud": null, "longitud": null}
+    {
+      "nombre": "Temuco",
+      "latitud": -38.73628,
+      "longitud": -72.59738
+    },
+    {
+      "nombre": "Angol",
+      "latitud": -37.79519,
+      "longitud": -72.71636
+    },
+    {
+      "nombre": "Villarrica",
+      "latitud": -39.28569,
+      "longitud": -72.2279
+    }
   ],
   "fuentes": {
     "pronostico": "https://api.open-meteo.com/v1/forecast",
-    "incendios": "https://news.google.com/rss/search?q=incendio+forestal+Chile+when:2d&hl=es-419&gl=CL&ceid=CL:es-419"
+    "incendios": "https://news.google.com/rss/search?q=incendio+forestal+Araucan%C3%ADa&hl=es-419&gl=CL&ceid=CL:es-419"
   }
 }
