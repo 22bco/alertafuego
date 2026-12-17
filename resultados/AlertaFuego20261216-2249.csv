@@ -1,0 +1,10 @@
+FechaEjecucion;Region;Comuna;FechaPronostico;TempMax;HumMin;VientoMax;Condiciones;IncendiosEnCombate;HectareasReportadas;Nivel;Fuentes
+2026-12-16 22:49;La Araucanía;Temuco;2026-12-16;24.0;50;16.0;;0;0.0;VERDE;open-meteo|google-news
+2026-12-16 22:49;La Araucanía;Temuco;2026-12-17;20.5;68;23.0;;0;0.0;VERDE;open-meteo|google-news
+2026-12-16 22:49;La Araucanía;Temuco;2026-12-18;21.7;46;15.3;;0;0.0;VERDE;open-meteo|google-news
+2026-12-16 22:49;La Araucanía;Angol;2026-12-16;26.0;39;15.2;;0;0.0;VERDE;open-meteo|google-news
+2026-12-16 22:49;La Araucanía;Angol;2026-12-17;22.3;59;18.8;;0;0.0;VERDE;open-meteo|google-news
+2026-12-16 22:49;La Araucanía;Angol;2026-12-18;24.7;39;17.9;;0;0.0;VERDE;open-meteo|google-news
+2026-12-16 22:49;La Araucanía;Villarrica;2026-12-16;21.7;55;13.5;;0;0.0;VERDE;open-meteo|google-news
+2026-12-16 22:49;La Araucanía;Villarrica;2026-12-17;16.5;95;21.0;;0;0.0;VERDE;open-meteo|google-news
+2026-12-16 22:49;La Araucanía;Villarrica;2026-12-18;21.0;54;13.1;;0;0.0;VERDE;open-meteo|google-news
