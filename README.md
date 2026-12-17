@@ -1,8 +1,8 @@
 # AlertaFuego
 
-Monitor de riesgo de incendios forestales 2026-2027. Tarea de HDSW, USM.
+Monitor de riesgo de incendios forestales 2026-2027. Tarea de HDSW, USM. El uso de IA está detallado en `DECLARACION_IA.md`.
 
-> Estado: en desarrollo. Hay errores pendientes, marcados con `CORREGIR` en el código, y todavía no hay resultados generados.
+Calcula el nivel de alerta (VERDE, AMARILLO, NARANJA o ROJO) de 3 comunas de La Araucanía, para hoy y los 2 días siguientes.
 
 ## Instalación
 
@@ -14,33 +14,43 @@ python -m pip install -r requirements.txt
 
 ## Ejecución
 
-Comandos disponibles:
+Desde la carpeta del proyecto:
 
 ```
 python 207225436_alertafuego.py
-python 207225436_alertafuego.py --offline snapshots/AAAAMMDD-HHMM
+python 207225436_alertafuego.py --offline snapshots/20261216-2249
 ```
 
-## Verificación
+El modo normal descarga las fuentes, las guarda en `snapshots/` y escribe CSV y XLSX en `resultados/`. El modo offline genera los mismos resultados desde un snapshot, sin conexión.
+
+Para probar el proyecto:
 
 ```
 python verificar.py
 ```
 
-Prueba las funciones, la configuración, los archivos de salida y el modo offline.
+## Parámetros según el RUT
 
-## Configuración
+| Parámetro | Valor |
+|---|---|
+| Región | La Araucanía |
+| T | mayor que 28 °C |
+| H | menor que 29 % |
+| V | mayor o igual que 28 km/h |
+| Separador del CSV | `;` |
 
-`config.json` contiene el RUT, las 3 comunas con sus coordenadas y las URL de las fuentes. La región y los umbrales `T`, `H` y `V` se derivan del RUT mediante `calcular_parametros`.
+Las comunas son Temuco, Angol y Villarrica, definidas en `config.json`.
 
 ## Fuentes usadas
 
-- Pronóstico diario: `https://api.open-meteo.com/v1/forecast`, con temperatura máxima, humedad mínima y viento máximo.
-- Incendios: búsqueda de Google News en RSS sobre incendios forestales en La Araucanía, definida en `fuentes.incendios`.
+- Pronóstico: API de Open-Meteo (JSON).
+- Incendios: búsqueda de Google News sobre La Araucanía (RSS), procesada con `re`.
 
 ## Limitaciones conocidas
 
-- Solo hay snapshots del 16 de diciembre de 2026, no de 3 días distintos.
-- Los datos de incendios dependen de los titulares disponibles en las fuentes RSS y pueden contener información incompleta.
-- `extraer_incendios` usa expresiones regulares sobre texto; no tiene acceso a una base estructurada de superficie o estado.
-- Si una fuente falla, el programa informa el problema y continúa con las fuentes disponibles.
+- Solo hay snapshots del 16 de diciembre de 2026, no de 3 días distintos, y los commits son de 2 días.
+- Los incendios salen de titulares: pueden faltar casos, y un titular con varias comunas asigna a todas la misma superficie y estado.
+- `HectareasReportadas` es la mayor superficie informada en las últimas 24 horas, porque varias noticias repiten el mismo incendio.
+- Solo se reconocen las comunas de La Araucanía y algunas de Maule.
+- La hora usa UTC-3 fijo, válido durante el plazo de la tarea.
+- `time` no figura en la lista de bibliotecas permitidas. Se usa solo para la pausa de 1 segundo entre solicitudes.

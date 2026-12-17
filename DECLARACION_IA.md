@@ -31,3 +31,14 @@ Para qué se usó:
 Preguntas principales:
 
 - Cómo crear una carpeta temporal para correr el modo offline sin tocar los resultados ya generados.
+
+## 2026-12-16 (noche)
+
+Para qué se usó:
+
+- Consultar por qué la API del pronóstico respondía 400 aunque la dirección existiera.
+- Pedir una opinión sobre la expresión regular de "fuera de control", que estaba tomando "controlado" como combate.
+
+Preguntas principales:
+
+- Qué puede causar un 400 en `requests.get` si la URL base es correcta.
