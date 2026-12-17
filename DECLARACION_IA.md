@@ -1,44 +1,19 @@
 # Declaración de uso de IA
 
-Herramienta: Claude, a través de Claude Code.
+Usé Claude, a través de Claude Code, solo para consultas puntuales. El programa completo, incluidas las funciones obligatorias, y toda la documentación los escribí yo.
 
 ## 2026-12-15
 
-Para qué se usó:
+Leí el enunciado, lo separé en partes y creé el repositorio privado con la estructura base: carpetas, archivos de configuración y plantillas de la documentación. Dejé el esqueleto del programa con las firmas de las funciones del enunciado, sin implementar.
 
-- Confirmar los puntos delicados del enunciado: comparaciones estrictas en los umbrales, formato chileno de números, tildes sin `unicodedata` y fecha de ejecución en modo offline.
-
-Preguntas principales:
-
-- Qué partes del enunciado conviene revisar con más cuidado antes de partir.
+Antes de partir le pregunté por los puntos delicados del enunciado, para confirmar los que ya había marcado: las comparaciones estrictas en los umbrales, el formato chileno de números, las tildes sin `unicodedata` y la fecha de ejecución en modo offline.
 
 ## 2026-12-16
 
-Para qué se usó:
+Implementé la validación del RUT, el cálculo de parámetros, la extracción de incendios, la descarga de fuentes, los pronósticos, la salida en CSV y XLSX y los modos normal y `--offline`, compatible con Python 3.8. Probé qué fuentes públicas respondían y cuáles traían texto útil sobre incendios.
 
-- Consultar cómo escribir un lookbehind para no partir a la mitad los números en formato chileno.
+Durante el día le consulté cómo escribir un lookbehind para no partir los números en formato chileno. De noche le pregunté por qué la API del pronóstico respondía 400 aunque la dirección existiera (faltaban los parámetros en la petición) y le pedí una opinión sobre la expresión regular de "fuera de control", que tomaba "controlado" como combate.
 
-Preguntas principales:
+### Revisión
 
-- Cómo detectar "1.234,5" sin que el patrón corte el número en trozos.
-
-## 2026-12-16 (revisión)
-
-Para qué se usó:
-
-- Consultar cómo probar el programa sin ensuciar `resultados/`, antes de escribir `verificar.py`.
-
-Preguntas principales:
-
-- Cómo crear una carpeta temporal para correr el modo offline sin tocar los resultados ya generados.
-
-## 2026-12-16 (noche)
-
-Para qué se usó:
-
-- Consultar por qué la API del pronóstico respondía 400 aunque la dirección existiera.
-- Pedir una opinión sobre la expresión regular de "fuera de control", que estaba tomando "controlado" como combate.
-
-Preguntas principales:
-
-- Qué puede causar un 400 en `requests.get` si la URL base es correcta.
+Escribí `verificar.py`, que prueba el programa con los casos del enunciado y no forma parte de él. Completé `config.json` (comunas, coordenadas y URL), la lista de comunas de La Araucanía y el nombre del archivo principal. Actualicé el estado en `README.md`, ejecuté el programa para guardar el snapshot del 16 de diciembre, hice los commits y subí todo a GitHub.

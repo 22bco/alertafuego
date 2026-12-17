@@ -101,8 +101,8 @@ def validar_rut(rut: str) -> bool:
     suma = 0
     factor = 2
     for digito in reversed(cuerpo):
-        suma = suma + int(digito) * factor
-        factor = factor + 1
+        suma += int(digito) * factor
+        factor += 1
         if factor > 7:
             factor = 2
 
@@ -169,7 +169,7 @@ def parsear_hectareas(texto: str):
         numero = numero.replace(".", "")
     valor = float(numero.replace(",", "."))
     if encontrado.group(2):
-        valor = valor * 1000
+        valor *= 1000
     return valor
 
 
@@ -187,7 +187,7 @@ def patron_comuna(nombre):
         for grupo in grupos:
             if letra in grupo:
                 parte = "[" + grupo + "]"
-        patron = patron + parte
+        patron += parte
     return re.compile(r"\b" + patron + r"\b", re.IGNORECASE)
 
 
@@ -254,18 +254,16 @@ def limpiar_item(item):
 # Retorno: lista de textos, uno por reporte
 # ***************************************************/
 def separar_reportes(texto):
-    reportes = []
     items = RE_ITEM.findall(texto)
     if items:
-        for item in items:
-            reportes.append(limpiar_item(item))
-        return reportes
+        return [limpiar_item(item) for item in items]
 
     texto = re.sub(r"<(script|style)\b.*?</\1>", " ", texto,
                    flags=re.DOTALL | re.IGNORECASE)
     texto = re.sub(r"<[^>]+>", "\n", texto)
     # Una frase que nombra otra comuna empieza un reporte nuevo; las demas
     # frases completan el reporte anterior.
+    reportes = []
     actual = ""
     comunas_actuales = []
     for frase in re.split(r"[\r\n]+|(?<=[.;])\s+", texto):
@@ -275,7 +273,7 @@ def separar_reportes(texto):
             actual = ""
         if comunas:
             comunas_actuales = comunas
-        actual = actual + " " + frase
+        actual += " " + frase
     reportes.append(actual)
     return reportes
 
@@ -352,10 +350,8 @@ def nivel_alerta(condiciones: list, incendios_en_combate: int) -> str:
         posicion = len(condiciones)
     # Sube un solo grado, sin importar cuantos incendios haya.
     if es_numero(incendios_en_combate) and incendios_en_combate >= 1:
-        posicion = posicion + 1
-    if posicion > 3:
-        posicion = 3
-    return NIVELES[posicion]
+        posicion += 1
+    return NIVELES[min(posicion, 3)]
 
 
 # /******** Funcion: leer_json ********************
@@ -396,13 +392,11 @@ def revisar_config(config):
         if not (es_numero(comuna.get("latitud"))
                 and es_numero(comuna.get("longitud"))):
             return "cada comuna debe tener latitud y longitud."
-        pertenece = False
-        for valida in COMUNAS_POR_REGION.get(region, []):
-            if patron_comuna(valida).fullmatch(str(comuna.get("nombre"))):
-                pertenece = True
-        if not pertenece:
+        nombre = str(comuna.get("nombre"))
+        if not any(patron_comuna(valida).fullmatch(nombre)
+                   for valida in COMUNAS_POR_REGION.get(region, [])):
             return "la comuna {} no pertenece a la región {}.".format(
-                comuna.get("nombre"), region)
+                nombre, region)
     fuentes = config.get("fuentes")
     if not isinstance(fuentes, dict) or not fuentes.get("pronostico") \
             or not fuentes.get("incendios"):
@@ -416,21 +410,18 @@ def revisar_config(config):
 # url direccion a consultar
 # parametros diccionario con los parametros de la consulta, o None
 # destino archivo donde se guarda
-# Retorno: True si se pudo descargar, False si no
+# Retorno: nada; si falla, avisa y no crea el archivo
 # ***************************************************/
 def descargar(url, parametros, destino):
     print("Consultando:", url)
-    correcto = False
     try:
         respuesta = requests.get(url, params=parametros, timeout=20,
                                  headers={"User-Agent": USER_AGENT})
         respuesta.raise_for_status()
         destino.write_bytes(respuesta.content)
-        correcto = True
     except requests.RequestException as error:
         print("Aviso: falló {}: {}".format(url, error))
     time.sleep(PAUSA_SEGUNDOS)
-    return correcto
 
 
 # /******** Funcion: descargar_fuentes ********************
@@ -443,8 +434,7 @@ def descargar_fuentes(config):
     ahora = datetime.now(HORA_CHILE)
     carpeta = Path("snapshots") / ahora.strftime("%Y%m%d-%H%M")
     carpeta.mkdir(parents=True, exist_ok=True)
-    numero = 1
-    for comuna in config["comunas"]:
+    for numero, comuna in enumerate(config["comunas"], start=1):
         parametros = {
             "latitude": comuna["latitud"],
             "longitude": comuna["longitud"],
@@ -455,7 +445,6 @@ def descargar_fuentes(config):
         }
         descargar(config["fuentes"]["pronostico"], parametros,
                   carpeta / "pronostico{}.json".format(numero))
-        numero = numero + 1
     descargar(config["fuentes"]["incendios"], None, carpeta / "incendios1.xml")
     return carpeta
 
@@ -490,21 +479,21 @@ def leer_pronostico(datos):
 # Retorno: fecha con zona horaria, o None si no aparece
 # ***************************************************/
 def leer_fecha(item):
-    partes = RE_FECHA.search(item)
-    if partes is None or partes.group(2).lower() not in MESES:
+    encontrado = RE_FECHA.search(item)
+    if encontrado is None:
         return None
-    zona = partes.group(7).upper()
-    minutos = 0
-    if zona != "GMT":
-        minutos = int(zona[1:3]) * 60 + int(zona[3:5])
+    dia, mes, anio, hora, minuto, segundo, zona = encontrado.groups()
+    if mes.lower() not in MESES:
+        return None
+    desfase = timedelta(0)
+    if zona.upper() != "GMT":
+        desfase = timedelta(hours=int(zona[1:3]), minutes=int(zona[3:5]))
         if zona[0] == "-":
-            minutos = -minutos
+            desfase = -desfase
     try:
-        return datetime(int(partes.group(3)),
-                        MESES.index(partes.group(2).lower()) + 1,
-                        int(partes.group(1)), int(partes.group(4)),
-                        int(partes.group(5)), int(partes.group(6)),
-                        tzinfo=timezone(timedelta(minutes=minutos)))
+        return datetime(int(anio), MESES.index(mes.lower()) + 1, int(dia),
+                        int(hora), int(minuto), int(segundo),
+                        tzinfo=timezone(desfase))
     except ValueError:
         return None
 
@@ -522,16 +511,36 @@ def leer_incendios(ruta, momento):
     if not items:
         print("Aviso: {} no trae reportes reconocibles.".format(ruta.name))
         return []
-    recientes = ""
-    cantidad = 0
+    recientes = []
     for item in items:
         fecha = leer_fecha(item)
         if fecha and momento - timedelta(hours=24) <= fecha <= momento:
-            recientes = recientes + "<item>" + item + "</item>"
-            cantidad = cantidad + 1
+            recientes.append("<item>" + item + "</item>")
     print("Reportes leídos: {}, de las últimas 24 horas: {}".format(
-        len(items), cantidad))
-    return extraer_incendios(recientes)
+        len(items), len(recientes)))
+    return extraer_incendios("".join(recientes))
+
+
+# /******** Funcion: resumir_incendios ********************
+# Descripcion: cuenta los incendios en combate de una comuna y su superficie
+# Parametros:
+# incendios lista de extraer_incendios
+# nombre nombre de la comuna
+# Retorno: cantidad en combate y mayor superficie informada
+# ***************************************************/
+def resumir_incendios(incendios, nombre):
+    en_combate = 0
+    hectareas = 0.0
+    for incendio in incendios:
+        if not patron_comuna(incendio["comuna"]).fullmatch(nombre):
+            continue
+        print("Incendio en {}: {}, {} ha".format(
+            nombre, incendio["estado"], incendio["hectareas"]))
+        if incendio["estado"] == "en combate":
+            en_combate += 1
+        # Varias noticias repiten el mismo incendio: se usa la mayor.
+        hectareas = max(hectareas, incendio["hectareas"] or 0.0)
+    return en_combate, hectareas
 
 
 # /******** Funcion: calcular_filas ********************
@@ -544,37 +553,22 @@ def leer_incendios(ruta, momento):
 # ***************************************************/
 def calcular_filas(config, carpeta, momento):
     params = calcular_parametros(config["rut"])
-    incendios = []
-    hay_incendios = (carpeta / "incendios1.xml").exists()
-    if hay_incendios:
-        incendios = leer_incendios(carpeta / "incendios1.xml", momento)
+    archivo_incendios = carpeta / "incendios1.xml"
+    if archivo_incendios.exists():
+        incendios = leer_incendios(archivo_incendios, momento)
+        fuentes = "open-meteo|google-news"
     else:
         print("Aviso: no hay datos de incendios en este snapshot.")
+        incendios = []
+        fuentes = "open-meteo"
 
     filas = []
-    numero = 0
-    for comuna in config["comunas"]:
-        numero = numero + 1
-        en_combate = 0
-        hectareas = 0.0
-        for incendio in incendios:
-            if not patron_comuna(incendio["comuna"]).fullmatch(comuna["nombre"]):
-                continue
-            print("Incendio en {}: {}, {} ha".format(
-                comuna["nombre"], incendio["estado"], incendio["hectareas"]))
-            if incendio["estado"] == "en combate":
-                en_combate = en_combate + 1
-            # Varias noticias repiten el mismo incendio: se usa la mayor.
-            if incendio["hectareas"] and incendio["hectareas"] > hectareas:
-                hectareas = incendio["hectareas"]
-
-        datos = leer_json(carpeta / "pronostico{}.json".format(numero))
-        dias = leer_pronostico(datos)
+    for numero, comuna in enumerate(config["comunas"], start=1):
+        en_combate, hectareas = resumir_incendios(incendios, comuna["nombre"])
+        dias = leer_pronostico(
+            leer_json(carpeta / "pronostico{}.json".format(numero)))
         if not dias:
             print("Aviso: {} queda sin pronóstico.".format(comuna["nombre"]))
-        fuentes = "open-meteo"
-        if hay_incendios:
-            fuentes = "open-meteo|google-news"
         for dia in dias:
             condiciones = evaluar_condiciones(
                 dia["temp"], dia["hum"], dia["viento"], params)
@@ -626,10 +620,7 @@ def guardar_xlsx(filas, ruta):
     detalle.append(COLUMNAS)
     maximos = {}
     for fila in filas:
-        valores = []
-        for columna in COLUMNAS:
-            valores.append(fila[columna])
-        detalle.append(valores)
+        detalle.append([fila[columna] for columna in COLUMNAS])
         # Si hay empate se conserva el primer dia.
         anterior = maximos.get(fila["Comuna"])
         if anterior is None or posicion_nivel(fila) > posicion_nivel(anterior):
@@ -637,8 +628,7 @@ def guardar_xlsx(filas, ruta):
 
     resumen = libro.create_sheet("Resumen")
     resumen.append(["Comuna", "NivelMaximo", "Dia"])
-    for comuna in maximos:
-        fila = maximos[comuna]
+    for comuna, fila in maximos.items():
         resumen.append([comuna, fila["Nivel"], fila["FechaPronostico"]])
     libro.save(str(ruta))
     print("Generado:", ruta)
